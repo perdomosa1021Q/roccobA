@@ -1,0 +1,193 @@
+import { useState } from "react";
+import Section from "./Section.jsx";
+import Button from "./Button.jsx";
+import { services } from "../data.js";
+
+const emptyForm = { name: "", email: "", businessName: "", service: "", message: "" };
+const endpoint = import.meta.env.VITE_FORM_ENDPOINT || "";
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(values) {
+  const errors = {};
+  if (!values.name.trim()) errors.name = "Please enter your name.";
+  if (!EMAIL_PATTERN.test(values.email.trim())) errors.email = "Please enter a valid email address.";
+  if (!values.businessName.trim()) errors.businessName = "Please enter your business name.";
+  if (!values.service) errors.service = "Please choose a service.";
+  if (values.message.trim().length < 10) errors.message = "Please describe your project in at least 10 characters.";
+  return errors;
+}
+
+const fieldClass =
+  "mt-2 w-full border border-paper/20 bg-transparent px-4 py-3 text-paper placeholder:text-paper/35 transition-colors hover:border-paper/40 focus:border-brand focus:outline-none aria-[invalid=true]:border-brand";
+
+export default function Contact() {
+  const [values, setValues] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState({ state: "idle", message: "" });
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setStatus({ state: "error", message: "Please fix the highlighted fields." });
+      return;
+    }
+
+    if (!endpoint) {
+      setStatus({
+        state: "error",
+        message: contactEmail
+          ? `The contact form is not connected yet. Please email us at ${contactEmail}.`
+          : "The contact form is not connected yet. Please try again later.",
+      });
+      return;
+    }
+
+    setStatus({ state: "sending", message: "Sending your message..." });
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...values, submittedAt: new Date().toISOString() }),
+      });
+      if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+      setValues(emptyForm);
+      setStatus({ state: "success", message: "" });
+    } catch {
+      setStatus({
+        state: "error",
+        message: contactEmail
+          ? `We could not send your message. Please email us at ${contactEmail}.`
+          : "We could not send your message. Please try again later.",
+      });
+    }
+  }
+
+  return (
+    <Section id="contact" eyebrow="Contact" title="Start a project">
+      <div className="grid gap-16 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p className="text-lg leading-relaxed text-paper/70">
+            Tell us about your business and the work you want to simplify. We will reply to schedule a short discovery
+            call.
+          </p>
+          {contactEmail && (
+            <p className="mt-8">
+              <span className="block font-display text-sm uppercase tracking-wider text-paper/50">Email</span>
+              <a href={`mailto:${contactEmail}`} className="mt-2 inline-block text-xl font-bold transition-colors hover:text-brand">
+                {contactEmail}
+              </a>
+            </p>
+          )}
+        </div>
+
+        {status.state === "success" ? (
+          <div role="status" aria-live="polite" className="flex flex-col justify-center border border-paper/10 bg-paper/[0.02] p-10">
+            <p className="font-display text-sm uppercase tracking-[0.2em] text-brand">Success</p>
+            <h3 className="mt-4 font-display text-4xl font-bold">Message sent</h3>
+            <p className="mt-4 max-w-md leading-relaxed text-paper/70">
+              Thank you for reaching out. We have received your message and will reply soon.
+            </p>
+            <div className="mt-10">
+              <Button type="button" variant="secondary" onClick={() => setStatus({ state: "idle", message: "" })}>
+                Go back
+              </Button>
+            </div>
+          </div>
+        ) : (
+        <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby="form-status">
+          <Field label="Name" name="name" error={errors.name} value={values.name} onChange={handleChange} autoComplete="name" required />
+          <Field label="Email" name="email" type="email" error={errors.email} value={values.email} onChange={handleChange} autoComplete="email" required />
+          <Field label="Business name" name="businessName" error={errors.businessName} value={values.businessName} onChange={handleChange} autoComplete="organization" required />
+
+          <div>
+            <label htmlFor="service" className="block font-display text-sm uppercase tracking-wider">
+              Service <span className="text-brand" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="service"
+              name="service"
+              value={values.service}
+              onChange={handleChange}
+              required
+              aria-invalid={Boolean(errors.service)}
+              aria-describedby={errors.service ? "service-error" : undefined}
+              className={`${fieldClass} bg-ink`}
+            >
+              <option value="">Select a service</option>
+              {services.map((service) => (
+                <option key={service.id} value={service.title}>
+                  {service.title}
+                </option>
+              ))}
+            </select>
+            {errors.service && <p id="service-error" className="mt-2 text-sm text-brand">{errors.service}</p>}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="message" className="block font-display text-sm uppercase tracking-wider">
+              Message <span className="text-brand" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={5}
+              value={values.message}
+              onChange={handleChange}
+              required
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? "message-error" : undefined}
+              className={fieldClass}
+              placeholder="What would you like to automate or build?"
+            />
+            {errors.message && <p id="message-error" className="mt-2 text-sm text-brand">{errors.message}</p>}
+          </div>
+
+          <div className="sm:col-span-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Button type="submit" disabled={status.state === "sending"} className="w-full sm:w-auto">
+              {status.state === "sending" ? "Sending..." : "Send message"}
+            </Button>
+            <p
+              id="form-status"
+              role="status"
+              aria-live="polite"
+              className={`text-sm ${status.state === "error" ? "text-brand" : "text-paper/70"}`}
+            >
+              {status.message}
+            </p>
+          </div>
+        </form>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function Field({ label, name, error, required, ...props }) {
+  const id = name;
+  return (
+    <div>
+      <label htmlFor={id} className="block font-display text-sm uppercase tracking-wider">
+        {label} {required && <span className="text-brand" aria-hidden="true">*</span>}
+      </label>
+      <input
+        id={id}
+        name={name}
+        required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={fieldClass}
+        {...props}
+      />
+      {error && <p id={`${id}-error`} className="mt-2 text-sm text-brand">{error}</p>}
+    </div>
+  );
+}
