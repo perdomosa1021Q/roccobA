@@ -29,7 +29,7 @@ function Icon({ id }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="h-10 w-10 text-paper/80 transition-colors duration-300 group-hover:text-brand"
+      className="h-7 w-7 text-paper/80 transition-colors duration-300 group-hover:text-brand"
     >
       {icons[id]}
     </svg>
@@ -38,30 +38,38 @@ function Icon({ id }) {
 
 export default function Services() {
   return (
-    <Section id="services" eyebrow="Services" title="What we build for your business">
+    <Section id="services" index="01" eyebrow="Services" title="What we build for your business">
       <ul className="divide-y divide-paper/10 border-y border-paper/10">
         {services.map((service, index) => (
-          <li key={service.id} className="group">
-            <article className="grid gap-6 py-10 transition-colors duration-300 hover:bg-paper/[0.02] md:grid-cols-[auto_1fr_2fr] md:items-start md:gap-12 md:px-4">
+          <li key={service.id} data-reveal style={{ "--reveal-delay": `${index * 70}ms` }} className="group relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-brand transition-transform duration-500 group-hover:scale-y-100"
+            />
+            <article className="grid gap-6 py-10 transition-colors duration-500 hover:bg-gradient-to-r hover:from-paper/[0.03] hover:to-transparent md:grid-cols-[auto_1fr_2fr] md:items-start md:gap-12 md:px-6 md:py-12">
               <div className="flex items-center gap-6 md:block">
-                <Icon id={service.id} />
-                <span className="font-display text-sm text-paper/40 transition-colors group-hover:text-brand md:mt-4 md:block">
-                  0{index + 1}
+                <span className="flex h-14 w-14 items-center justify-center border border-paper/15 transition-colors duration-300 group-hover:border-brand/70 group-hover:bg-brand/5">
+                  <Icon id={service.id} />
+                </span>
+                <span className="font-display text-sm tabular-nums text-paper/40 transition-colors group-hover:text-brand md:mt-5 md:block">
+                  0{index + 1} / 0{services.length}
                 </span>
               </div>
-              <h3 className="font-display text-2xl font-bold transition-colors group-hover:text-brand md:pt-1">
+              <h3 className="font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-brand md:pt-3 md:text-3xl">
                 {service.title}
               </h3>
-              <div className="md:pt-1">
+              <div className="md:pt-3">
                 <p className="leading-relaxed text-paper/65">{service.description}</p>
-                <p className="mt-4 text-paper">
-                  <span className="mr-2 font-display text-xs uppercase tracking-[0.2em] text-brand">Benefit</span>
-                  {service.benefit}
-                </p>
-                <p className="mt-4 text-paper/65">
-                  <span className="mr-2 font-display text-xs uppercase tracking-[0.2em] text-brand">Process</span>
-                  {service.process}
-                </p>
+                <dl className="mt-6 grid gap-4 border-t border-paper/10 pt-6 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-display text-xs uppercase tracking-[0.2em] text-brand">Benefit</dt>
+                    <dd className="mt-2 leading-relaxed text-paper">{service.benefit}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-display text-xs uppercase tracking-[0.2em] text-brand">Process</dt>
+                    <dd className="mt-2 leading-relaxed text-paper/65">{service.process}</dd>
+                  </div>
+                </dl>
               </div>
             </article>
           </li>

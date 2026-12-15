@@ -1,12 +1,16 @@
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
+import Marquee from "./components/Marquee.jsx";
 import Services from "./components/Services.jsx";
 import About from "./components/About.jsx";
 import FAQ from "./components/FAQ.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
+import useReveal from "./hooks/useReveal.js";
 
 export default function App() {
+  useReveal();
+
   return (
     <>
       <a
@@ -18,6 +22,7 @@ export default function App() {
       <Navbar />
       <main id="main">
         <Hero />
+        <Marquee />
         <Services />
         <About />
         <FAQ />

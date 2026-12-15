@@ -88,10 +88,11 @@ export default function Contact() {
   }
 
   return (
-    <Section id="contact" eyebrow="Contact" title="Start a project">
+    <Section id="contact" index="04" eyebrow="Contact" title="Start a project">
       <div className="grid gap-16 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <p className="text-lg leading-relaxed text-paper/70">
+        <div data-reveal className="relative">
+          <span aria-hidden="true" className="glow-red pointer-events-none absolute -left-32 -top-20 h-80 w-80" />
+          <p className="relative text-lg leading-relaxed text-paper/70">
             Tell us about your business and the work you want to simplify. We will reply to schedule a short discovery
             call.
           </p>
@@ -106,7 +107,8 @@ export default function Contact() {
         </div>
 
         {status.state === "success" ? (
-          <div role="status" aria-live="polite" className="flex flex-col justify-center border border-paper/10 bg-paper/[0.02] p-10">
+          <div role="status" aria-live="polite" className="relative flex flex-col justify-center border border-paper/10 bg-paper/[0.02] p-10">
+            <span aria-hidden="true" className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-brand" />
             <p className="font-display text-sm uppercase tracking-[0.2em] text-brand">Success</p>
             <h3 className="mt-4 font-display text-4xl font-bold">Message sent</h3>
             <p className="mt-4 max-w-md leading-relaxed text-paper/70">
@@ -119,7 +121,8 @@ export default function Contact() {
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby="form-status">
+        <form data-reveal style={{ "--reveal-delay": "120ms" }} onSubmit={handleSubmit} noValidate className="relative grid gap-6 border border-paper/10 bg-paper/[0.015] p-6 sm:grid-cols-2 md:p-10" aria-describedby="form-status">
+          <span aria-hidden="true" className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-brand" />
           <div className="hidden" aria-hidden="true">
             <label htmlFor="website">Website (leave empty)</label>
             <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={handleChange} />
@@ -193,7 +196,7 @@ export default function Contact() {
           </div>
 
           <div className="sm:col-span-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <Button type="submit" disabled={status.state === "sending"} className="w-full sm:w-auto">
+            <Button type="submit" disabled={status.state === "sending"} className="w-full sm:w-auto" arrow={status.state !== "sending"}>
               {status.state === "sending" ? "Sending..." : "Send message"}
             </Button>
             <p
