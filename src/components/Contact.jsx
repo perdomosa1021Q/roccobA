@@ -3,7 +3,7 @@ import Section from "./Section.jsx";
 import Button from "./Button.jsx";
 import { services } from "../data.js";
 
-const emptyForm = { name: "", email: "", businessName: "", service: "", message: "" };
+const emptyForm = { name: "", email: "", businessName: "", service: "", message: "", consent: false, website: "" };
 const endpoint = import.meta.env.VITE_FORM_ENDPOINT || "";
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,6 +15,7 @@ function validate(values) {
   if (!values.businessName.trim()) errors.businessName = "Please enter your business name.";
   if (!values.service) errors.service = "Please choose a service.";
   if (values.message.trim().length < 10) errors.message = "Please describe your project in at least 10 characters.";
+  if (!values.consent) errors.consent = "Please accept the privacy consent to send your message.";
   return errors;
 }
 
@@ -27,8 +28,8 @@ export default function Contact() {
   const [status, setStatus] = useState({ state: "idle", message: "" });
 
   function handleChange(event) {
-    const { name, value } = event.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
+    const { name, type, checked, value } = event.target;
+    setValues((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   }
 
@@ -38,6 +39,13 @@ export default function Contact() {
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setStatus({ state: "error", message: "Please fix the highlighted fields." });
+      return;
+    }
+
+    // Honeypot: real visitors never fill this hidden field. Bots do, so we pretend success and send nothing.
+    if (values.website) {
+      setValues(emptyForm);
+      setStatus({ state: "success", message: "" });
       return;
     }
 
@@ -56,7 +64,15 @@ export default function Contact() {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...values, submittedAt: new Date().toISOString() }),
+        body: JSON.stringify({
+          name: values.name,
+          email: values.email,
+          businessName: values.businessName,
+          service: values.service,
+          message: values.message,
+          consent: values.consent ? "yes" : "no",
+          submittedAt: new Date().toISOString(),
+        }),
       });
       if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
       setValues(emptyForm);
@@ -104,9 +120,13 @@ export default function Contact() {
           </div>
         ) : (
         <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-describedby="form-status">
-          <Field label="Name" name="name" error={errors.name} value={values.name} onChange={handleChange} autoComplete="name" required />
-          <Field label="Email" name="email" type="email" error={errors.email} value={values.email} onChange={handleChange} autoComplete="email" required />
-          <Field label="Business name" name="businessName" error={errors.businessName} value={values.businessName} onChange={handleChange} autoComplete="organization" required />
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="website">Website (leave empty)</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={handleChange} />
+          </div>
+          <Field label="Name" name="name" error={errors.name} value={values.name} onChange={handleChange} autoComplete="name" maxLength={100} required />
+          <Field label="Email" name="email" type="email" error={errors.email} value={values.email} onChange={handleChange} autoComplete="email" maxLength={254} required />
+          <Field label="Business name" name="businessName" error={errors.businessName} value={values.businessName} onChange={handleChange} autoComplete="organization" maxLength={120} required />
 
           <div>
             <label htmlFor="service" className="block font-display text-sm uppercase tracking-wider">
@@ -140,6 +160,7 @@ export default function Contact() {
               id="message"
               name="message"
               rows={5}
+              maxLength={2000}
               value={values.message}
               onChange={handleChange}
               required
@@ -149,6 +170,26 @@ export default function Contact() {
               placeholder="What would you like to automate or build?"
             />
             {errors.message && <p id="message-error" className="mt-2 text-sm text-brand">{errors.message}</p>}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="flex items-start gap-3 text-sm leading-relaxed text-paper/70">
+              <input
+                type="checkbox"
+                name="consent"
+                checked={values.consent}
+                onChange={handleChange}
+                required
+                aria-invalid={Boolean(errors.consent)}
+                aria-describedby={errors.consent ? "consent-error" : undefined}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#E50914]"
+              />
+              <span>
+                I agree that ROCCOB Agency may use the details I send to reply to my request. My data will not be sold or shared
+                with third parties.
+              </span>
+            </label>
+            {errors.consent && <p id="consent-error" className="mt-2 text-sm text-brand">{errors.consent}</p>}
           </div>
 
           <div className="sm:col-span-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -171,7 +212,7 @@ export default function Contact() {
   );
 }
 
-function Field({ label, name, error, required, ...props }) {
+function Field({ label, name, error, required, maxLength, ...props }) {
   const id = name;
   return (
     <div>
@@ -182,6 +223,7 @@ function Field({ label, name, error, required, ...props }) {
         id={id}
         name={name}
         required={required}
+        maxLength={maxLength}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         className={fieldClass}
