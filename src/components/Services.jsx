@@ -36,26 +36,33 @@ function Icon({ id }) {
   );
 }
 
+// Feed the cursor position to the CSS spotlight on each service row.
+function trackSpotlight(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+}
+
 export default function Services() {
   return (
     <Section id="services" index="01" eyebrow="Services" title="What we build for your business">
       <ul className="divide-y divide-paper/10 border-y border-paper/10">
         {services.map((service, index) => (
-          <li key={service.id} data-reveal style={{ "--reveal-delay": `${index * 70}ms` }} className="group relative">
+          <li key={service.id} data-reveal style={{ "--reveal-delay": `${index * 70}ms` }} onMouseMove={trackSpotlight} className="spotlight group relative">
             <span
               aria-hidden="true"
               className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-brand transition-transform duration-500 group-hover:scale-y-100"
             />
             <article className="grid gap-6 py-10 transition-colors duration-500 hover:bg-gradient-to-r hover:from-paper/[0.03] hover:to-transparent md:grid-cols-[auto_1fr_2fr] md:items-start md:gap-12 md:px-6 md:py-12">
               <div className="flex items-center gap-6 md:block">
-                <span className="flex h-14 w-14 items-center justify-center border border-paper/15 transition-colors duration-300 group-hover:border-brand/70 group-hover:bg-brand/5">
+                <span className="icon-frame flex h-14 w-14 items-center justify-center border border-paper/15 transition-[color,border-color,background-color,box-shadow] duration-300 group-hover:border-brand/70 group-hover:bg-brand/5">
                   <Icon id={service.id} />
                 </span>
                 <span className="font-display text-sm tabular-nums text-paper/40 transition-colors group-hover:text-brand md:mt-5 md:block">
                   0{index + 1} / 0{services.length}
                 </span>
               </div>
-              <h3 className="font-display text-2xl font-bold tracking-tight transition-colors group-hover:text-brand md:pt-3 md:text-3xl">
+              <h3 className="font-display text-2xl font-bold tracking-tight transition-[color,text-shadow] duration-300 group-hover:text-brand md:pt-3 md:text-3xl">
                 {service.title}
               </h3>
               <div className="md:pt-3">

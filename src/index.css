@@ -137,3 +137,45 @@ body::after {
   }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Hover glow — only on devices with a real mouse, so it never sticks on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  /* Buttons: soft red halo + a light sweep across the face */
+  .btn-glow {
+    transition: box-shadow 0.4s ease, color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+  }
+  .btn-glow:hover:not(:disabled) {
+    box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.35), 0 8px 32px -4px rgba(229, 9, 20, 0.55);
+  }
+  .btn-glow .btn-shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+  .btn-glow:hover:not(:disabled) .btn-shine {
+    transform: translateX(120%);
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Service rows: red spotlight that follows the cursor */
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 9, 20, 0.13), transparent 65%);
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+  .spotlight:hover .icon-frame {
+    box-shadow: 0 0 24px -2px rgba(229, 9, 20, 0.55), inset 0 0 12px rgba(229, 9, 20, 0.15);
+  }
+  .spotlight:hover h3 {
+    text-shadow: 0 0 22px rgba(229, 9, 20, 0.45);
+  }
+}

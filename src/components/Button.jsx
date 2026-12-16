@@ -1,5 +1,5 @@
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-none px-7 py-3.5 font-display text-sm font-bold uppercase tracking-wider transition-colors duration-300 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50";
+  "btn-glow group/btn relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-none px-7 py-3.5 font-display text-sm font-bold uppercase tracking-wider transition-colors duration-300 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants = {
   primary: "bg-brand text-paper hover:text-ink",
@@ -31,6 +31,7 @@ export default function Button({ href, variant = "primary", arrow = false, child
           className="absolute inset-0 origin-left scale-x-0 bg-paper transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/btn:scale-x-100 group-disabled/btn:scale-x-0"
         />
       )}
+      <span aria-hidden="true" className="btn-shine" />
       <span className="relative">{children}</span>
       {arrow && <Arrow />}
     </>
