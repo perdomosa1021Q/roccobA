@@ -1,5 +1,6 @@
 import Section from "./Section.jsx";
 import { services } from "../data.js";
+import trackSpotlight from "../spotlight.js";
 
 const icons = {
   "ai-automation": (
@@ -34,13 +35,6 @@ function Icon({ id }) {
       {icons[id]}
     </svg>
   );
-}
-
-// Feed the cursor position to the CSS spotlight on each service row.
-function trackSpotlight(event) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
 }
 
 export default function Services() {

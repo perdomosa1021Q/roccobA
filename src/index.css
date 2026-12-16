@@ -159,8 +159,12 @@ body::after {
     transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  /* Service rows: red spotlight that follows the cursor */
+  /* Service rows and contact: red spotlight that follows the cursor */
+  .spotlight {
+    isolation: isolate;
+  }
   .spotlight::before {
+    z-index: -1;
     content: "";
     position: absolute;
     inset: 0;
@@ -171,6 +175,15 @@ body::after {
   }
   .spotlight:hover::before {
     opacity: 1;
+  }
+  .spotlight-wide::before {
+    inset: -3rem;
+    background: radial-gradient(560px circle at calc(var(--mx, 50%) + 3rem) calc(var(--my, 50%) + 3rem), rgba(229, 9, 20, 0.14), transparent 65%);
+  }
+  .spotlight:hover .contact-panel {
+    border-color: rgba(229, 9, 20, 0.35);
+    box-shadow: 0 0 40px -8px rgba(229, 9, 20, 0.35);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
   }
   .spotlight:hover .icon-frame {
     box-shadow: 0 0 24px -2px rgba(229, 9, 20, 0.55), inset 0 0 12px rgba(229, 9, 20, 0.15);

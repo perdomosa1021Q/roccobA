@@ -2,6 +2,7 @@ import { useState } from "react";
 import Section from "./Section.jsx";
 import Button from "./Button.jsx";
 import { services } from "../data.js";
+import trackSpotlight from "../spotlight.js";
 
 const emptyForm = { name: "", email: "", businessName: "", service: "", message: "", consent: false, website: "" };
 const endpoint = import.meta.env.VITE_FORM_ENDPOINT || "";
@@ -89,7 +90,7 @@ export default function Contact() {
 
   return (
     <Section id="contact" index="04" eyebrow="Contact" title="Start a project">
-      <div className="grid gap-16 lg:grid-cols-[1fr_1.4fr]">
+      <div onMouseMove={trackSpotlight} className="spotlight spotlight-wide relative grid gap-16 lg:grid-cols-[1fr_1.4fr]">
         <div data-reveal className="relative">
           <span aria-hidden="true" className="glow-red pointer-events-none absolute -left-32 -top-20 h-80 w-80" />
           <p className="relative text-lg leading-relaxed text-paper/70">
@@ -121,7 +122,7 @@ export default function Contact() {
             </div>
           </div>
         ) : (
-        <form data-reveal style={{ "--reveal-delay": "120ms" }} onSubmit={handleSubmit} noValidate className="relative grid gap-6 border border-paper/10 bg-paper/[0.015] p-6 sm:grid-cols-2 md:p-10" aria-describedby="form-status">
+        <form data-reveal style={{ "--reveal-delay": "120ms" }} onSubmit={handleSubmit} noValidate className="contact-panel relative grid gap-6 border border-paper/10 bg-paper/[0.015] p-6 sm:grid-cols-2 md:p-10" aria-describedby="form-status">
           <span aria-hidden="true" className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-brand" />
           <div className="hidden" aria-hidden="true">
             <label htmlFor="website">Website (leave empty)</label>
