@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Button from "./Button.jsx";
 import heroVideo from "../assets/hero-scroll.mp4";
+import heroPoster from "../assets/hero-poster.jpg";
 
 const REVEAL_START = 0.6; // share of the hero scroll after which the copy starts to appear
 
@@ -59,6 +60,22 @@ export default function Hero() {
       if (frame === null) frame = requestAnimationFrame(update);
     };
 
+    // iOS Safari ignores preload and shows no frames until the video has played once.
+    // A silent play/pause loads the data so scroll scrubbing can show frames.
+    let primed = false;
+    const prime = () => {
+      if (primed) return;
+      primed = true;
+      const attempt = video.play();
+      if (attempt && typeof attempt.then === "function") {
+        attempt.then(() => { video.pause(); update(); }).catch(() => { primed = false; });
+      } else {
+        video.pause();
+      }
+    };
+    prime();
+    window.addEventListener("touchstart", prime, { passive: true, once: true });
+
     video.addEventListener("loadeddata", update);
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
@@ -69,15 +86,17 @@ export default function Hero() {
       video.removeEventListener("loadeddata", update);
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
+      window.removeEventListener("touchstart", prime);
     };
   }, []);
 
   return (
-    <section ref={sectionRef} id="home" className="relative h-[280vh]">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20">
+    <section ref={sectionRef} id="home" className="relative h-[220vh] md:h-[280vh]">
+      <div className="sticky top-0 flex h-screen h-[100svh] items-center overflow-hidden pt-20">
         <video
           ref={videoRef}
           src={heroVideo}
+          poster={heroPoster}
           muted
           playsInline
           preload="auto"
